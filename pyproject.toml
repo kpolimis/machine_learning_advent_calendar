@@ -1,0 +1,73 @@
+[project]
+name = "ml-advent-calendar"
+version = "2026.0"
+description = "ML Engineer Advent Calendar — 25-day hands-on notebook series"
+requires-python = ">=3.11"
+dependencies = [
+    # ── Core data ────────────────────────────────────────────────────────────
+    "pandas>=2.2",
+    "polars>=1.0",
+    "numpy>=2.0",
+    "duckdb>=1.1",
+    "pyarrow>=17.0",
+    # ── Visualisation ────────────────────────────────────────────────────────
+    "matplotlib>=3.9",
+    "seaborn>=0.13",
+    "plotly>=5.24",
+    # ── ML / scikit ecosystem ────────────────────────────────────────────────
+    "scikit-learn>=1.5",
+    "optuna>=3.6",
+    "joblib>=1.4",
+    "tqdm>=4.66",
+    # ── Deep learning ────────────────────────────────────────────────────────
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "torchaudio>=2.5",
+    "transformers>=4.46",
+    "peft>=0.13",           # LoRA / QLoRA
+    "accelerate>=1.0",
+    "datasets>=3.1",
+    "tokenizers>=0.20",
+    # ── Week 7: AI Systems Performance Engineering ───────────────────────────
+    "triton>=3.1",          # custom GPU kernels (Day 29)
+    "bitsandbytes>=0.44",   # 4-bit / 8-bit quantisation (Day 28, 31)
+    # ── MLOps ────────────────────────────────────────────────────────────────
+    "mlflow>=2.17",
+    "pandera>=0.20",
+    "evidently>=0.4",
+    "papermill>=2.6",
+    # ── Notebook infra ───────────────────────────────────────────────────────
+    "jupyterlab>=4.2",
+    "nbformat>=5.10",
+    "nbconvert>=7.16",
+    # ── Serving / APIs ───────────────────────────────────────────────────────
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.9",
+    # ── AWS (Week 1 data sources, Day 31 Bedrock) ────────────────────────────
+    "boto3>=1.35",
+    # ── Retrieval / RAG (Week 7 inference lab) ───────────────────────────────
+    "faiss-cpu>=1.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8",
+    "pytest>=8.3",
+    "ipykernel>=6.29",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.uv]
+dev-dependencies = [
+    "ruff>=0.8",
+    "pytest>=8.3",
+    "ipykernel>=6.29",
+]

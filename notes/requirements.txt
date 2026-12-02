@@ -1,0 +1,47 @@
+# Core Python ML libraries
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+joblib
+tqdm
+optuna
+mlflow
+
+# Deep Learning
+torch
+torchvision
+torchaudio
+faiss-cpu
+transformers
+
+# Data quality / validation
+pandera
+great_expectations
+evidently
+
+# Jupyter / notebooks
+notebook
+jupyterlab
+nbformat
+nbconvert
+papermill
+
+# Cloud SDKs
+boto3
+sagemaker
+azureml-core
+azure-identity
+
+# API / serving
+fastapi
+uvicorn
+pydantic
+
+# Optional helpers
+kaggle
+plotly
+black
+isort
+mypy

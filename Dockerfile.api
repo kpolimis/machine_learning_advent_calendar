@@ -1,0 +1,35 @@
+FROM python:3.10-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies for common ML libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy dependency files
+COPY requirements.txt /app/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+# Copy API source code
+COPY scripts/api /app/scripts/api
+
+# Copy trained model folder placeholder (can be overwritten via volume)
+COPY models /app/models
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1 \
+    MODEL_PATH=/app/models/model.joblib \
+    LOG_LEVEL=INFO
+
+# Expose port for FastAPI
+EXPOSE 8000
+
+# Default command to start FastAPI server
+CMD ["uvicorn", "scripts.api.server:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

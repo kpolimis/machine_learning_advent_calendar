@@ -1,0 +1,46 @@
+name: ml-advent
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pandas
+  - numpy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - notebook
+  - nbformat
+  - nbconvert
+  - pandera
+  - evidently
+  - mlflow
+  - optuna
+  - joblib
+  - tqdm
+  - fastapi
+  - uvicorn
+  - pydantic
+  - boto3
+  - papermill
+  - nbconvert
+  - pip:
+      - torch
+      - torchvision
+      - torchaudio
+      - faiss-cpu
+      - transformers
+      - sagemaker
+      - kaggle
+      - plotly
+      - black
+      - isort
+      - mypy
+      - azureml-core
+      - azure-identity
+      - great-expectations
+      - sodapy
+      - notebook
+      - jupyter_contrib_nbextensions
+
