@@ -21,6 +21,8 @@ Usage::
     path = fetch_chicago_taxi(
         weeks=2,
         app_token=os.getenv("SOCRATA_APP_TOKEN", ""),
+        key_id=os.getenv("SOCRATA_API_KEY", ""),
+        key_secret=os.getenv("SOCRATA_API_SECRET", ""),
         output_dir=Path("datasets/raw"),
     )
 """
@@ -82,14 +84,17 @@ def _get_page(
     session: requests.Session,
     params: dict[str, str | int],
     app_token: str,
+    key_id: str = "",
+    key_secret: str = "",
 ) -> list[dict]:
     """Fetch one page with exponential-backoff retry on 429/5xx/network errors."""
     headers = {"X-App-Token": app_token} if app_token else {}
+    auth = (key_id, key_secret) if key_id and key_secret else None
     last_error: Exception | None = None
     for attempt in range(MAX_RETRIES):
         try:
             resp = session.get(
-                BASE_URL, params=params, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS
+                BASE_URL, params=params, headers=headers, auth=auth, timeout=REQUEST_TIMEOUT_SECONDS
             )
             if resp.status_code in (429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"retryable status {resp.status_code}")
@@ -109,7 +114,13 @@ def _get_page(
     raise RuntimeError(f"Socrata request failed after {MAX_RETRIES} attempts") from last_error
 
 
-def fetch_chicago_taxi(weeks: int, app_token: str, output_dir: Path) -> Path:
+def fetch_chicago_taxi(
+    weeks: int,
+    app_token: str,
+    output_dir: Path,
+    key_id: str = "",
+    key_secret: str = "",
+) -> Path:
     """Download the most recent *weeks* of Chicago taxi trips to Parquet.
 
     Pages through the Socrata API with explicit ``$limit``/``$offset`` ordered
@@ -118,13 +129,12 @@ def fetch_chicago_taxi(weeks: int, app_token: str, output_dir: Path) -> Path:
     ``.sha256.json`` manifest next to it.
 
     Args:
-        weeks: Size of the trailing time window, in weeks. The dataset's last
-            update lags real time, so the window is anchored to the dataset's
-            own ``max(trip_start_timestamp)`` rather than ``today``.
-        app_token: Socrata app token (``SOCRATA_APP_TOKEN``). Empty string is
-            allowed but will hit stricter anonymous rate limits.
-        output_dir: Directory for the Parquet file + manifest. Created if
-            missing.
+        weeks: Size of the trailing time window, in weeks.
+        app_token: Socrata app token (``SOCRATA_APP_TOKEN``). Empty string
+            allowed but hits stricter anonymous rate limits.
+        output_dir: Directory for the Parquet file + manifest. Created if missing.
+        key_id: Socrata API key ID (``SOCRATA_API_KEY``) for Basic Auth.
+        key_secret: Socrata API key secret (``SOCRATA_API_SECRET``).
 
     Returns:
         Path to the written Parquet file:
@@ -142,6 +152,8 @@ def fetch_chicago_taxi(weeks: int, app_token: str, output_dir: Path) -> Path:
         session,
         {"$select": "max(trip_start_timestamp) as max_ts"},
         app_token,
+        key_id=key_id,
+        key_secret=key_secret,
     )
     max_ts = pd.Timestamp(newest[0]["max_ts"])
     window_start = (max_ts - pd.Timedelta(weeks=weeks)).isoformat()
@@ -161,6 +173,8 @@ def fetch_chicago_taxi(weeks: int, app_token: str, output_dir: Path) -> Path:
                 "$offset": offset,
             },
             app_token,
+            key_id=key_id,
+            key_secret=key_secret,
         )
         if page:
             frames.append(pd.DataFrame.from_records(page))

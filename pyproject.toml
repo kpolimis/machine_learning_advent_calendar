@@ -29,7 +29,7 @@ dependencies = [
     "datasets>=3.1",
     "tokenizers>=0.20",
     # ── Week 7: AI Systems Performance Engineering ───────────────────────────
-    "triton>=3.1",          # custom GPU kernels (Day 29)
+    "triton>=3.1; sys_platform == 'linux'",   # custom GPU kernels (Day 29) — Linux/CUDA only
     "bitsandbytes>=0.44",   # 4-bit / 8-bit quantisation (Day 28, 31)
     # ── MLOps ────────────────────────────────────────────────────────────────
     "mlflow>=2.17",
