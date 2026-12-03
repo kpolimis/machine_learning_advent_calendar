@@ -1,0 +1,32 @@
+# Week 01 — Data Foundations
+# Lean subset of pyproject.toml for the week01 Docker environment.
+# Heavy DL deps (torch, transformers, triton) are excluded — not needed for days 1–4.
+
+# Core data
+pandas>=2.2
+polars>=1.0
+numpy>=2.0
+duckdb>=1.1
+pyarrow>=17.0
+
+# Visualisation
+matplotlib>=3.9
+seaborn>=0.13
+plotly>=5.24
+
+# ML basics
+scikit-learn>=1.5
+tqdm>=4.66
+
+# Data quality (day 4)
+pandera>=0.20
+
+# Socrata API (utils.py)
+requests>=2.32
+sodapy>=2.2
+
+# Notebook infra
+jupyterlab>=4.2
+nbformat>=5.10
+nbconvert>=7.16
+ipykernel>=6.29

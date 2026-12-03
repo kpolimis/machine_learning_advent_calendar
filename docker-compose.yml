@@ -1,0 +1,66 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: ml_advent_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models           # mount models folder
+      - ./scripts/api:/app/scripts/api # mount API code for live updates
+    environment:
+      - MODEL_PATH=/app/models/model.joblib
+      - LOG_LEVEL=INFO
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    restart: unless-stopped
+
+  notebooks:
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+    container_name: ml_advent_notebooks
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./datasets:/app/datasets
+    command: >
+      jupyter lab
+      --ip=0.0.0.0
+      --port=8888
+      --no-browser
+      --allow-root
+    environment:
+      - PYTHONUNBUFFERED=1
+      # Clients point at the server; the server itself does NOT need this var.
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mlflow:
+    image: mlflow/mlflow:2.6.0
+    container_name: ml_advent_mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow/data
+      - ./mlruns:/mlflow/artifacts
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/data/mlruns.db
+      --artifacts-destination /mlflow/artifacts
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  mlflow_data:
