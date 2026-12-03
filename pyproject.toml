@@ -58,9 +58,14 @@ dev = [
 ]
 
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
 [tool.uv]
 dev-dependencies = [
     "ruff>=0.8",
     "pytest>=8.3",
+    "pytest-cov>=5.0",
     "ipykernel>=6.29",
 ]

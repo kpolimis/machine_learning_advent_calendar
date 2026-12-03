@@ -14,6 +14,8 @@ ignore = ["E501"]
 # notes/ scripts: subprocess with shell and tmpdir usage are intentional tooling scripts
 # F841: title variable assigned but unused in generator scripts (not production code)
 "notes/**" = ["S605", "S607", "S103", "S108", "T201", "F841"]
+# Tests: assert is the pytest assertion mechanism; empty string in app_token is not a password
+"tests/**" = ["S101", "S106"]
 # CLI reporting script — print is the interface
 "scripts/check_notebooks.py" = ["T201"]
 # Azure demo script — print is the user-visible output

@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 import pandas as pd
-import pandera as pa
+import pandera.pandas as pa
 import requests
 
 logger = logging.getLogger(__name__)
