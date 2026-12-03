@@ -12,7 +12,7 @@ services:
     environment:
       - MODEL_PATH=/app/models/model.joblib
       - LOG_LEVEL=INFO
-      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MLFLOW_TRACKING_URI=http://mlflow:5500
     restart: unless-stopped
 
   notebooks:
@@ -34,28 +34,28 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       # Clients point at the server; the server itself does NOT need this var.
-      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MLFLOW_TRACKING_URI=http://mlflow:5500
     depends_on:
       mlflow:
         condition: service_healthy
     restart: unless-stopped
 
   mlflow:
-    image: mlflow/mlflow:2.6.0
+    image: ghcr.io/mlflow/mlflow:v2.17.0
     container_name: ml_advent_mlflow
     ports:
-      - "5000:5000"
+      - "5500:5500"
     volumes:
       - mlflow_data:/mlflow/data
       - ./mlruns:/mlflow/artifacts
     command: >
       mlflow server
       --host 0.0.0.0
-      --port 5000
+      --port 5500
       --backend-store-uri sqlite:////mlflow/data/mlruns.db
       --artifacts-destination /mlflow/artifacts
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/health')\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5500/health')\""]
       interval: 15s
       timeout: 5s
       retries: 5

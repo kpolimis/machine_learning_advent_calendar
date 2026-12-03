@@ -48,36 +48,14 @@ test: ## Run pytest (exits 0 with a notice if no tests exist yet)
 
 # ── Notebooks ─────────────────────────────────────────────────────────────────
 notebook-check: ## Validate all .ipynb files are valid JSON with nbformat >= 4
-	@uv run python - <<'EOF'
-import json, sys
-from pathlib import Path
-errors = []
-notebooks = sorted(Path("notebooks").rglob("*.ipynb"))
-if not notebooks:
-    print("No notebooks found")
-    sys.exit(1)
-for nb_path in notebooks:
-    try:
-        nb = json.loads(nb_path.read_text())
-    except json.JSONDecodeError as e:
-        errors.append(f"{nb_path}: invalid JSON — {e}")
-        continue
-    fmt = nb.get("nbformat", 0)
-    if fmt < 4:
-        errors.append(f"{nb_path}: nbformat {fmt} < 4")
-if errors:
-    print("NOTEBOOK ERRORS:")
-    for e in errors:
-        print(f"  {e}")
-    sys.exit(1)
-print(f"OK — {len(notebooks)} notebooks valid (nbformat >= 4)")
-EOF
+	uv run python scripts/check_notebooks.py
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 docker-build: ## Build the week01-data_foundations image
 	docker build -f notebooks/week01-data_foundations/Dockerfile .
 
-docker-up: ## Start all services via docker compose
+docker-up: ## Start all services via docker compose (removes stale containers first)
+	docker compose down --remove-orphans
 	docker compose up -d
 
 docker-down: ## Stop all services via docker compose
