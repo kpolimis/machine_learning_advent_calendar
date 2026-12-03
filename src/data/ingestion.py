@@ -203,7 +203,7 @@ def fetch_chicago_taxi(
         "window_start": window_start,
         "window_end": max_ts.isoformat(),
         "dataset_id": DATASET_ID,
-        "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "fetched_at": dt.datetime.now(dt.UTC).isoformat(),
     }
     manifest_path = out_path.with_suffix(".sha256.json")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")

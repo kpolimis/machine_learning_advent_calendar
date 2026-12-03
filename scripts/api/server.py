@@ -1,20 +1,22 @@
+import numpy as np
 from fastapi import FastAPI
 from pydantic import BaseModel
-import numpy as np
 from utils import load_or_create_model
-import os
 
 app = FastAPI(title="ML Advent Calendar API")
 
 # Load the model on startup
 model = load_or_create_model()
 
+
 class PredictRequest(BaseModel):
     features: list
+
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.post("/predict")
 def predict(req: PredictRequest):
@@ -25,6 +27,7 @@ def predict(req: PredictRequest):
         return {"prediction": int(pred[0]), "probabilities": prob}
     except Exception as e:
         return {"error": str(e)}
+
 
 @app.get("/sample")
 def sample_data(n: int = 5):

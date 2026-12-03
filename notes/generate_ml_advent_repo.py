@@ -15,16 +15,21 @@ Usage:
     python generate_ml_advent_repo.py /path/to/output
 """
 
-import os, sys, textwrap, nbformat, shutil
-from nbformat.v4 import new_markdown_cell, new_code_cell, new_notebook
+import os
+import shutil
+import sys
+import textwrap
 from pathlib import Path
-import pandas as pd
-import numpy as np
 
+import nbformat
+import numpy as np
+import pandas as pd
+from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
 # ----------------------------
 # Helpers
 # ----------------------------
+
 
 def write_file(path, content, mode="w", executable=False):
     path = Path(path)
@@ -44,6 +49,7 @@ def write_notebook(path, title, cells):
 # ----------------------------
 # Core Repo Builder
 # ----------------------------
+
 
 def make_repo(root):
 
@@ -350,10 +356,12 @@ def make_repo(root):
 
             cells = [
                 new_markdown_cell(
-                    f"### 📘 Welcome to **Day {day} – {module.replace('_',' ').title()}**\n"
+                    f"### 📘 Welcome to **Day {day} – {module.replace('_', ' ').title()}**\n"
                     "This notebook teaches a core ML engineering concept.\n"
                 ),
-                new_code_cell("import pandas as pd\nimport numpy as np\nprint('Notebook is running!')"),
+                new_code_cell(
+                    "import pandas as pd\nimport numpy as np\nprint('Notebook is running!')"
+                ),
             ]
 
             write_notebook(day_dir / "notebook.ipynb", title, cells)
@@ -364,6 +372,7 @@ def make_repo(root):
 # ----------------------------
 # Entry
 # ----------------------------
+
 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/ml_engineer_advent_calendar_full")

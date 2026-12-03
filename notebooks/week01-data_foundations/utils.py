@@ -1,6 +1,6 @@
-import requests
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
+import requests
 import seaborn as sns
 
 
@@ -12,32 +12,34 @@ def extract_socrata_data_dict(url: str, dataset_id: str):
     - description
     - format
     """
-    
+
     # Socrata metadata endpoint
     socrata_url = f"{url}/api/views/{dataset_id}.json"
-    
+
     # Fetch metadata
     metadata = requests.get(socrata_url).json()
 
     # Access resource section
     columns = metadata.get("columns", [])
-    
+
     # Extract column-level metadata
     column_name = [c.get("name") for c in columns]
     field_name = [c.get("fieldName") for c in columns]
     description = [c.get("description", "") for c in columns]
-    datatype =  [c.get("dataTypeName") for c in columns]
+    datatype = [c.get("dataTypeName") for c in columns]
 
     # Convert to dataframe
-    df = pd.DataFrame({
-        "column_name": column_name,
-        "field_name": field_name,
-        "description": description,
-        "datatype": datatype
-    })
+    df = pd.DataFrame(
+        {
+            "column_name": column_name,
+            "field_name": field_name,
+            "description": description,
+            "datatype": datatype,
+        }
+    )
     # Drop rows where description is empty or missing
     df = df[df["description"].str.strip() != ""].reset_index(drop=True)
-    
+
     return df
 
 
@@ -45,7 +47,7 @@ def get_percentiles_for_numeric(df):
     """
     Returns a dictionary where each numeric column maps to
     its 1st and 99th percentile values.
-    
+
     Example:
     {
         'fare': {'p1': 0.0, 'p99': 52.4},
@@ -53,24 +55,24 @@ def get_percentiles_for_numeric(df):
     }
     """
     percentiles = {}
-    numeric_cols = df.select_dtypes(include='number').columns
-    
+    numeric_cols = df.select_dtypes(include="number").columns
+
     for col in numeric_cols:
         p1 = df[col].quantile(0.01)
         p99 = df[col].quantile(0.99)
         percentiles[col] = {"p1": p1, "p99": p99}
-    
+
     return percentiles
 
 
 def get_percentile_bounds(df, column):
     """
     Returns the 1st and 99th percentile of a numeric column.
-    
+
     Parameters:
         df (pd.DataFrame): input dataframe
         column (str): column name
-        
+
     Returns:
         tuple: (p1, p99)
     """
@@ -91,7 +93,7 @@ def trim_outliers_all_numeric(df, cols=None):
     """
     # If no columns given, use all numeric columns
     if cols is None:
-        cols = df.select_dtypes(include='number').columns
+        cols = df.select_dtypes(include="number").columns
     else:
         # Validate supplied columns are numeric
         cols = [c for c in cols if pd.api.types.is_numeric_dtype(df[c])]
@@ -118,7 +120,7 @@ def plot_numeric_histograms(df, bins=50, figsize=(15, 12)):
         bins (int): number of histogram bins
         figsize (tuple): figure size
     """
-    numeric_cols = df.select_dtypes(include='number').columns
+    numeric_cols = df.select_dtypes(include="number").columns
     n = len(numeric_cols)
 
     # Create subplots — adjust rows/cols automatically

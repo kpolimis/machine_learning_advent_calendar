@@ -1,12 +1,8 @@
-
-from azureml.core import Workspace, Experiment, ScriptRunConfig, Environment
+from azureml.core import Environment, Experiment, ScriptRunConfig, Workspace
 
 ws = Workspace.from_config()
 
-env = Environment.from_pip_requirements(
-    name="ml-advent-env",
-    file_path="../requirements.txt"
-)
+env = Environment.from_pip_requirements(name="ml-advent-env", file_path="../requirements.txt")
 
 src = ScriptRunConfig(
     source_directory="../scripts",

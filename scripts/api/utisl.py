@@ -1,10 +1,12 @@
-import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from joblib import dump, load
-from pathlib import Path
 import os
+from pathlib import Path
+
+import numpy as np
+from joblib import dump, load
+from sklearn.ensemble import RandomForestClassifier
 
 MODEL_PATH = os.getenv("MODEL_PATH", "/app/models/model.joblib")
+
 
 def load_or_create_model():
     """Load a trained model if exists, else create a synthetic one."""
