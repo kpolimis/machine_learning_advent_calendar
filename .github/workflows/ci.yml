@@ -83,6 +83,70 @@ jobs:
       - name: Smoke test src imports
         run: uv run python -c "import src.data.ingestion; print('src.data.ingestion OK')"
 
+  notebook-dry-run:
+    name: Notebook dry-run (days 1–2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install notebook deps (lean week01 subset)
+        run: uv pip install --system nbformat nbconvert ipykernel papermill
+
+      - name: Install ipython kernel
+        run: python -m ipykernel install --user --name python3
+
+      - name: Papermill dry-run — parse + syntax check days 1–2
+        run: |
+          python - <<'EOF'
+          import ast
+          import sys
+          from pathlib import Path
+
+          import nbformat
+          import papermill.iorw as pm_io
+
+          NOTEBOOKS = [
+              "notebooks/week01-data_foundations/day_01_2026/notebook.ipynb",
+              "notebooks/week01-data_foundations/day_02_2026/notebook.ipynb",
+          ]
+
+          errors = []
+          for nb_path in NOTEBOOKS:
+              p = Path(nb_path)
+
+              # 1. Papermill parse — validates notebook structure + parameter injection
+              try:
+                  pm_io.load_notebook_node(str(p))
+              except Exception as e:
+                  errors.append(f"{p}: papermill parse failed — {e}")
+                  continue
+
+              # 2. AST syntax check on every code cell (no kernel, no network)
+              nb = nbformat.read(str(p), as_version=4)
+              for i, cell in enumerate(nb.cells):
+                  if cell.cell_type != "code":
+                      continue
+                  src = "".join(cell.source)
+                  try:
+                      ast.parse(src)
+                  except SyntaxError as e:
+                      errors.append(f"{p} cell {i}: SyntaxError — {e}")
+
+              if not any(nb_path in e for e in errors):
+                  print(f"OK — {p} ({sum(1 for c in nb.cells if c.cell_type == 'code')} code cells)")
+
+          if errors:
+              print("DRY-RUN ERRORS:")
+              for e in errors:
+                  print(f"  {e}")
+              sys.exit(1)
+          print(f"All {len(NOTEBOOKS)} notebooks passed dry-run checks")
+          EOF
+
   docker-build:
     name: Docker build (week01)
     runs-on: ubuntu-latest
