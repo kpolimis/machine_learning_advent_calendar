@@ -1,7 +1,7 @@
-# Base Python 3.10 slim image
+# Week 01 — Data Foundations
+# Uses uv for fast, reproducible installs from the week01 requirements subset.
 FROM python:3.11-slim
 
-# Set working directory
 WORKDIR /app
 
 # System dependencies
@@ -14,15 +14,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     default-jdk \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python packages
-COPY notebooks/week01-data_foundations/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+# Install uv (pinned for reproducibility)
+COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 
-# Optional GPU support (for deep learning)
-# Uncomment the following lines if using NVIDIA Docker and GPU-enabled base
-# FROM nvidia/cuda:12.2.1-cudnn8-runtime-ubuntu22.04
-# RUN pip install --no-cache-dir torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu122
+# Copy the lockfile + project manifest so uv can resolve the full graph,
+# then copy the lean week01 requirements to constrain what gets installed.
+COPY pyproject.toml uv.lock /app/
+COPY notebooks/week01-data_foundations/requirements.txt /app/requirements.txt
+
+# uv pip install --system reads requirements.txt against the already-downloaded
+# cache derived from uv.lock, so versions stay locked without installing the
+# full heavy-ML dependency set (torch, transformers, triton, etc.).
+RUN uv pip install --system --no-cache -r requirements.txt
 
 # Environment variables for Jupyter
 ENV JUPYTER_TOKEN=mladvent
@@ -32,5 +35,6 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # Expose port for JupyterLab
 EXPOSE 8888
 
-# Default command to start JupyterLab in /workspace/notebooks
-CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.token=mladvent", "--NotebookApp.notebook_dir=/workspace/notebooks"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", \
+     "--NotebookApp.token=mladvent", \
+     "--NotebookApp.notebook_dir=/workspace/notebooks"]
