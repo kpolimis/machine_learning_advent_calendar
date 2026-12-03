@@ -37,8 +37,9 @@ import time
 from pathlib import Path
 
 import pandas as pd
-import pandera.pandas as pa
 import requests
+
+from src.data.transforms import TAXI_SCHEMA  # noqa: F401 — re-exported for back-compat
 
 logger = logging.getLogger(__name__)
 
@@ -56,27 +57,6 @@ SELECT_COLUMNS = (
     "trip_seconds, trip_miles, pickup_community_area, "
     "dropoff_community_area, fare, tips, tolls, extras, trip_total, "
     "payment_type, company"
-)
-
-#: Validation contract for the assembled dataset. ``coerce=True`` converts the
-#: all-string Socrata JSON payload into real dtypes; checks are deliberately
-#: loose (nullable, non-negative) because raw city data is messy by nature —
-#: cleaning is Day 2's job, *detecting breakage* is ingestion's job.
-TAXI_SCHEMA = pa.DataFrameSchema(
-    {
-        "trip_id": pa.Column(str, nullable=False, unique=True),
-        "taxi_id": pa.Column(str, nullable=True),
-        "trip_start_timestamp": pa.Column(pa.DateTime, nullable=False, coerce=True),
-        "trip_end_timestamp": pa.Column(pa.DateTime, nullable=True, coerce=True),
-        "trip_seconds": pa.Column(float, pa.Check.ge(0), nullable=True, coerce=True),
-        "trip_miles": pa.Column(float, pa.Check.ge(0), nullable=True, coerce=True),
-        "fare": pa.Column(float, pa.Check.ge(0), nullable=True, coerce=True),
-        "tips": pa.Column(float, pa.Check.ge(0), nullable=True, coerce=True),
-        "trip_total": pa.Column(float, pa.Check.ge(0), nullable=True, coerce=True),
-        "payment_type": pa.Column(str, nullable=True),
-        "company": pa.Column(str, nullable=True),
-    },
-    strict=False,  # allow extra columns (community areas, tolls, extras)
 )
 
 
