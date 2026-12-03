@@ -16,8 +16,6 @@ ignore = ["E501"]
 "notes/**" = ["S605", "S607", "S103", "S108", "T201", "F841"]
 # CLI reporting script — print is the interface
 "scripts/check_notebooks.py" = ["T201"]
-# Legacy utils — print → logger handled in #13 (rename + type hints)
-"scripts/api/utisl.py" = ["T201"]
 # Azure demo script — print is the user-visible output
 "azure/**" = ["T201"]
 
