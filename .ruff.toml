@@ -8,7 +8,9 @@ ignore = ["E501"]
 [lint.per-file-ignores]
 # Notebooks: print/semicolons are intentional; tokenizer special tokens are not passwords;
 # subprocess use is intentional in SE-week teaching cells; assert/SQL templates are notebook-local
-"*.ipynb" = ["E402", "F401", "T201", "S101", "S608", "E701", "E702", "E741", "S106", "S603"]
+# S310: urllib.urlopen to known public APIs (e.g. Socrata credential probe) is intentional
+# S607: partial executable paths (e.g. kubectl) are intentional in teaching cells
+"*.ipynb" = ["E402", "F401", "T201", "S101", "S608", "E701", "E702", "E741", "S106", "S603", "S310", "S607"]
 # week01 utils.py lives inside the notebooks dir but is a plain .py helper
 "notebooks/week01-data_foundations/utils.py" = ["T201", "S113"]
 # notes/ scripts: subprocess with shell and tmpdir usage are intentional tooling scripts
