@@ -93,6 +93,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Create virtual environment
+        run: uv venv
+
       - name: Install notebook deps (lean week01 subset)
         run: uv pip install nbformat nbconvert ipykernel papermill
 
