@@ -20,6 +20,7 @@ from src.data.ingestion import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_session(responses: list) -> MagicMock:
     """Return a mock requests.Session whose get() yields *responses* in order."""
     session = MagicMock()
@@ -63,6 +64,7 @@ def _minimal_trip(trip_id: str = "t1") -> dict:
 # ---------------------------------------------------------------------------
 # _get_page
 # ---------------------------------------------------------------------------
+
 
 class TestGetPage:
     def test_success_returns_data(self):
@@ -127,6 +129,7 @@ class TestGetPage:
 # ---------------------------------------------------------------------------
 # fetch_chicago_taxi
 # ---------------------------------------------------------------------------
+
 
 class TestFetchChicagoTaxi:
     def _build_session_mock(self, trip_rows: list[dict]) -> MagicMock:
@@ -216,6 +219,7 @@ class TestFetchChicagoTaxi:
 # ---------------------------------------------------------------------------
 # Schema
 # ---------------------------------------------------------------------------
+
 
 class TestTaxiSchema:
     def test_valid_data_passes(self):

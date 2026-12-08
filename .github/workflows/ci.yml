@@ -94,14 +94,14 @@ jobs:
           python-version: "3.11"
 
       - name: Install notebook deps (lean week01 subset)
-        run: uv pip install --system nbformat nbconvert ipykernel papermill
+        run: uv pip install nbformat nbconvert ipykernel papermill
 
       - name: Install ipython kernel
-        run: python -m ipykernel install --user --name python3
+        run: uv run python -m ipykernel install --user --name python3
 
       - name: Papermill dry-run — parse + syntax check days 1–2
         run: |
-          python - <<'EOF'
+          uv run python - <<'EOF'
           import ast
           import sys
           from pathlib import Path
