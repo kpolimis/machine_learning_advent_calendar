@@ -113,8 +113,8 @@ jobs:
           import papermill.iorw as pm_io
 
           NOTEBOOKS = [
-              "notebooks/week01-data_foundations/day_01_2026/notebook.ipynb",
-              "notebooks/week01-data_foundations/day_02_2026/notebook.ipynb",
+              "notebooks/week01-data_foundations/day_01/notebook.ipynb",
+              "notebooks/week01-data_foundations/day_02/notebook.ipynb",
           ]
 
           errors = []
