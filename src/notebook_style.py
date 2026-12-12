@@ -57,10 +57,16 @@ def setup(notebook_path: str | Path | None = None) -> Path:
     if notebook_path is not None:
         p = Path(notebook_path)
         nb_dir = p.parent if p.suffix == ".ipynb" else p
+        if not nb_dir.is_absolute():
+            repo = next(
+                (r for r in [Path.cwd(), *Path.cwd().parents] if (r / "pyproject.toml").exists()),
+                Path.cwd(),
+            )
+            nb_dir = repo / nb_dir
     else:
         nb_dir = Path.cwd()
     out = nb_dir / "outputs"
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     return out
 
 
