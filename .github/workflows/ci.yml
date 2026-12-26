@@ -83,6 +83,9 @@ jobs:
       - name: Smoke test src imports
         run: uv run python -c "import src.data.ingestion; print('src.data.ingestion OK')"
 
+      - name: Run tests
+        run: uv run pytest
+
   notebook-dry-run:
     name: Notebook dry-run (days 1–2)
     runs-on: ubuntu-latest
