@@ -59,6 +59,22 @@ dev = [
 ]
 
 
+[tool.ruff]
+target-version = "py311"
+# These notebooks embed Python code inside multiline strings (write_script pattern)
+# which ruff's cell parser cannot handle — exclude rather than fail CI on false positives
+extend-exclude = [
+    "notebooks/week04-software_engineering/day_20/notebook.ipynb",
+    "notebooks/week04-software_engineering/week_wrapup/notebook.ipynb",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "SIM"]
+ignore = ["SIM108"]  # ternary operator suggestion too noisy in notebooks
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**/*.ipynb" = ["F841"]  # unused vars common in exploratory notebook cells
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"
