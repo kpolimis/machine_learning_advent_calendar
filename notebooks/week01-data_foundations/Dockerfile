@@ -28,7 +28,8 @@ COPY notebooks/week01-data_foundations/requirements.txt /app/requirements.txt
 RUN uv pip install --system --no-cache -r requirements.txt
 
 # Environment variables for Jupyter
-ENV JUPYTER_TOKEN=mladvent
+# JUPYTER_TOKEN is supplied at runtime (docker run -e JUPYTER_TOKEN=...);
+# if unset, Jupyter generates a random token and prints it in the logs.
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
@@ -36,5 +37,4 @@ ENV PYTHONDONTWRITEBYTECODE=1
 EXPOSE 8888
 
 CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", \
-     "--NotebookApp.token=mladvent", \
      "--NotebookApp.notebook_dir=/workspace/notebooks"]

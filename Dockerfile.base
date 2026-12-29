@@ -25,7 +25,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # RUN pip install --no-cache-dir torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu122
 
 # Environment variables for Jupyter
-ENV JUPYTER_TOKEN=mladvent
+# JUPYTER_TOKEN is supplied at runtime (docker-compose env / -e flag);
+# if unset, Jupyter generates a random token and prints it in the logs.
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
@@ -33,4 +34,4 @@ ENV PYTHONDONTWRITEBYTECODE=1
 EXPOSE 8888
 
 # Default command to start JupyterLab in /workspace/notebooks
-CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.token=mladvent", "--NotebookApp.notebook_dir=/workspace/notebooks"]
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.notebook_dir=/workspace/notebooks"]

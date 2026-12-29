@@ -153,9 +153,9 @@ def make_repo(root):
         COPY requirements.txt /app/
         RUN pip install --no-cache-dir -r requirements.txt
 
-        ENV JUPYTER_TOKEN=mladvent
+        # JUPYTER_TOKEN is supplied at runtime; unset -> Jupyter generates a random token.
         EXPOSE 8888
-        CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.token=mladvent"]
+        CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root"]
         """
         ),
     )
@@ -346,7 +346,7 @@ def make_repo(root):
                 WORKDIR /workspace
                 COPY ../../../../requirements.txt /workspace/
                 RUN pip install --no-cache-dir -r requirements.txt
-                CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root", "--NotebookApp.token=mladvent"]
+                CMD ["jupyter", "lab", "--ip=0.0.0.0", "--allow-root"]
                 """
                 ),
             )
