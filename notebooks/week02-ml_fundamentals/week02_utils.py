@@ -1,7 +1,10 @@
+import logging
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 
 def _make_synthetic(n: int = 50_000, seed: int = 42) -> pd.DataFrame:
@@ -53,9 +56,20 @@ def load_taxi(n: int = 50_000, seed: int = 42) -> pd.DataFrame:
         df = _make_synthetic(n, seed)
     df["hour"] = df["trip_start_timestamp"].dt.hour
     df["dayofweek"] = df["trip_start_timestamp"].dt.day_of_week
-    return (
+    result = (
         df.dropna(subset=["tips", "fare", "trip_miles", "trip_seconds"])
         .sort_values("trip_start_timestamp")
         .head(n)
         .reset_index(drop=True)
     )
+    if result.empty:
+        logger.warning(
+            "load_taxi() produced an empty DataFrame (source rows: %d) — "
+            "the parquet download likely failed or every row had NaN targets",
+            len(df),
+        )
+        raise RuntimeError(
+            "load_taxi() returned an empty DataFrame — data download likely failed. "
+            "Delete any zero-byte chicago_taxi_*.parquet files under datasets/ and re-run."
+        )
+    return result

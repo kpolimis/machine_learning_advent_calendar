@@ -8,6 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- CI `Run tests` step — full pytest suite (71 tests) now gates pushes in the
+  smoke-test job (#24)
+- CI `api-container` job — builds `Dockerfile.api`, boots the container, and
+  polls `/health` until healthy (#24, #26)
+- `scripts/api/requirements.txt` — lean API-only dependency subset for
+  `Dockerfile.api` (fastapi/uvicorn/sklearn/joblib) (#26)
+- `tests/test_week02_utils.py` — `load_taxi()` synthetic fallback + empty-result
+  tests with a no-download fixture (#25)
+- docker-compose `api` service healthcheck on `/health` (#26)
 - `src/config.py` — Pydantic `Settings` class for all env-configurable knobs
   (Socrata credentials, model path, log level/format, datasets dir) (#10)
 - `src/logging_config.py` — `configure_logging()` with LOG_LEVEL / LOG_FORMAT
@@ -24,6 +33,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `pydantic-settings>=2.6` as a project dependency
 
 ### Changed
+- Week 02 days 5–10 notebooks modernized to the 2026 stack + distill.pub style:
+  narrative-first markdown, Key-insight blockquotes, stub+assert exercises;
+  all six re-executed clean end-to-end (#21)
+- Week 02 days 5–10 Dockerfiles rebuilt on the week01 uv pattern
+  (`uv sync --frozen` from repo-root `pyproject.toml`/`uv.lock`) (#21)
+- README quickstart now documents `uv sync --extra dev` + Docker; conda
+  instructions removed (#20)
+- `Dockerfile.api` — installs from `scripts/api/requirements.txt` instead of
+  `notes/requirements.txt`; no longer bakes `models/` into the image (the
+  startup fallback trains and persists one at `MODEL_PATH`) (#26)
+- `scripts/api/server.py` — absolute import `scripts.api.utils`, matching the
+  uvicorn module path `scripts.api.server:app` (#26)
 - Ruff rule set expanded to `B, S, T20, SIM, C90`; per-file-ignores configured
   for notebooks, notes/, tests/, scripts/ (#7)
 - `server.py` — `PredictResponse` model, full return-type annotations (#13)
@@ -35,6 +56,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   backslash escapes in day_24, `zip(..., strict=False)` in day_14/day_15/day_25,
   unused loop var `step → _` in day_30 (#7)
 - `pyproject.toml` — `[tool.pytest.ini_options]` section; `pytest-cov>=5.0` dev dep
+
+### Fixed
+- `load_taxi()` now logs a warning and raises `RuntimeError` instead of
+  silently returning an empty DataFrame when the data download fails (#25)
+- Ruff lint errors resolved repo-wide; `ruff check` and `ruff format --check`
+  both exit 0 (#19)
+
+### Removed
+- Legacy conda `environment.yml` (repo migrated to uv; week01
+  `requirements.txt` kept — actively consumed by the week01 Dockerfile) (#20)
 
 ---
 

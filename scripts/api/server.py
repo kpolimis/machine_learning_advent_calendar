@@ -3,7 +3,8 @@ from __future__ import annotations
 import numpy as np
 from fastapi import FastAPI
 from pydantic import BaseModel
-from utils import load_or_create_model
+
+from scripts.api.utils import load_or_create_model
 
 app = FastAPI(title="ML Advent Calendar API")
 

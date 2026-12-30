@@ -1,0 +1,8 @@
+# Lean dependency set for the FastAPI inference service (Dockerfile.api).
+# The full notebook stack lives in pyproject.toml / notes/requirements.txt.
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+numpy>=1.26
+scikit-learn>=1.5
+joblib>=1.4

@@ -83,6 +83,32 @@ jobs:
       - name: Smoke test src imports
         run: uv run python -c "import src.data.ingestion; print('src.data.ingestion OK')"
 
+      - name: Run tests
+        run: uv run pytest
+
+  api-container:
+    name: API container boots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -f Dockerfile.api -t ml-advent-api .
+
+      - name: Start container and check /health
+        run: |
+          docker run -d --name api -p 8000:8000 ml-advent-api
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo "API healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API never became healthy:"
+          docker logs api
+          exit 1
+
   notebook-dry-run:
     name: Notebook dry-run (days 1–2)
     runs-on: ubuntu-latest

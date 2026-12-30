@@ -10,8 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency files
-COPY notes/requirements.txt /app/requirements.txt
+# Copy dependency files (lean API-only subset — serving does not need the full ML stack)
+COPY scripts/api/requirements.txt /app/requirements.txt
 
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip \
@@ -20,8 +20,9 @@ RUN pip install --no-cache-dir --upgrade pip \
 # Copy API source code
 COPY scripts/api /app/scripts/api
 
-# Copy trained model folder placeholder (can be overwritten via volume)
-COPY models /app/models
+# No model is baked into the image: load_or_create_model() trains and persists a
+# synthetic fallback at MODEL_PATH on first start, and docker-compose mounts
+# ./models over /app/models for real artifacts.
 
 # Environment variables
 ENV PYTHONUNBUFFERED=1 \

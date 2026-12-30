@@ -28,17 +28,22 @@ git clone git@github.com:kpolimis/machine_learning_advent_calendar.git
 cd machine_learning_advent_calendar
 ````
 
-2. Create a Python environment:
+2. Create a Python environment with [uv](https://docs.astral.sh/uv/) (installs the locked dependencies from `pyproject.toml` / `uv.lock`):
 
 ```bash
-conda env create -f environment.yml
-conda activate ml-advent
+uv sync --extra dev
 ```
 
 3. Launch Jupyter Lab:
 
 ```bash
-jupyter lab
+uv run jupyter lab
+```
+
+Alternatively, run everything in Docker (set `JUPYTER_TOKEN` in `.env` first — see `.env.example`):
+
+```bash
+docker compose up notebooks
 ```
 
 ## Project Directory
@@ -54,6 +59,7 @@ machine_learning_advent_calendar/
 ├── Dockerfile.base
 ├── Dockerfile.api
 ├── docker-compose.yml
-├── environment.yml
+├── pyproject.toml
+├── uv.lock
 └── README.md
 ```
